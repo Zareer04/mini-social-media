@@ -1,12 +1,14 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate
 from django.contrib.auth import logout
+from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_GET
 from django.contrib import messages
-from .forms import PostForm, CommentForm
+from .forms import PostForm
 from .models import Post
+from django.db.models import Q
 
 @login_required
 def profile(request):
@@ -43,25 +45,33 @@ def create_post(request):
 
 @login_required
 def home(request):
-    posts = Post.objects.all().order_by('-created_at')
+    posts = Post.objects.all().select_related('user').prefetch_related('comments')
+    users = User.objects.all()
 
-    if request.method == 'POST':
-        post_id = request.POST.get('post_id')
-        post = Post.objects.get(id=post_id)
-        form = CommentForm(request.POST)
-        if form.is_valid():
-            comment = form.save(commit=False)
-            comment.user = request.user
-            comment.post = post
-            comment.save()
-            return redirect('home')
-    else:
-        form = CommentForm()
+    # Filters
+    search_query = request.GET.get('search', '')
+    sort_order = request.GET.get('sort', 'latest')
+    media_type = request.GET.get('media', 'all')
+    username_filter = request.GET.get('user', '')
 
-    return render(request, 'core/home.html', {
-        'posts': posts,
-        'comment_form': form
-    })
+    if search_query:
+        posts = posts.filter(content__icontains=search_query)
+
+    if media_type == 'with-image':
+        posts = posts.exclude(image='')
+    elif media_type == 'text-only':
+        posts = posts.filter(image='')
+
+    if username_filter:
+        posts = posts.filter(author__username=username_filter)
+
+    if sort_order == 'latest':
+        posts = posts.order_by('-created_at')
+    elif sort_order == 'oldest':
+        posts = posts.order_by('created_at')
+
+    return render(request, 'core/home.html', {'posts': posts, 'users': users})
+
 
 def login_view(request):
     if request.method == 'POST':
