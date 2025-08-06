@@ -1,0 +1,46 @@
+<!-- core/templates/core/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}SocialApp{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <a href="{% url 'create_post' %}" class="text-blue-500 hover:underline">New Post</a>
+
+</head>
+<body>
+
+<nav class="bg-gray-800 p-4">
+  <a class="text-white" href="{% url 'home' %}">SocialApp</a>
+  <div class="collapse navbar-collapse">
+    <ul class="navbar-nav ms-auto">
+      {% if user.is_authenticated %}
+        <li class="nav-item"><a class="nav-link text-white" href="{% url 'profile' %}">Profile</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{% url 'logout' %}">Logout</a></li>
+      {% else %}
+        <li class="nav-item"><a class="nav-link text-white" href="{% url 'login' %}">Login</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{% url 'register' %}">Register</a></li>
+      {% endif %}
+    </ul>
+  </div>
+</nav>
+
+<div class="container mt-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="my-2 p-2 rounded bg-green-100 text-green-800 text-sm">
+       {{ message }}
+     </div>
+    {% endfor %}
+  {% endif %}
+
+  
+  {% block content %}{% endblock %}
+</div>
+
+<footer class="text-center mt-5 py-3 bg-light">
+  <small>&copy; 2025 SocialApp. All rights reserved.</small>
+</footer>
+
+</body>
+</html>
