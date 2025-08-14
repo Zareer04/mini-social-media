@@ -63,7 +63,7 @@ def home(request):
         posts = posts.filter(image='')
 
     if username_filter:
-        posts = posts.filter(author__username=username_filter)
+        posts = posts.filter(user__username=username_filter)
 
     if sort_order == 'latest':
         posts = posts.order_by('-created_at')
