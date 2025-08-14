@@ -5,18 +5,17 @@
   <meta charset="UTF-8">
   <title>{% block title %}SocialApp{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-  <a href="{% url 'create_post' %}" class="text-blue-500 hover:underline">New Post</a>
-
 </head>
 <body>
 
-<nav class="bg-gray-800 p-4">
+<nav class="bg-red-500 p-4">
   <a class="text-white" href="{% url 'home' %}">SocialApp</a>
   <div class="collapse navbar-collapse">
     <ul class="navbar-nav ms-auto">
       {% if user.is_authenticated %}
         <li class="nav-item"><a class="nav-link text-white" href="{% url 'profile' %}">Profile</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="{% url 'logout' %}">Logout</a></li>
+        <li class="nav-item"><a class="nav-link text-white" href="{% url 'create_post' %}">Create Post</a></li>
       {% else %}
         <li class="nav-item"><a class="nav-link text-white" href="{% url 'login' %}">Login</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="{% url 'register' %}">Register</a></li>

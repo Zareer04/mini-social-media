@@ -9,6 +9,7 @@ from django.contrib import messages
 from .forms import PostForm
 from .models import Post
 from django.db.models import Q
+from django.http import JsonResponse
 
 @login_required
 def profile(request):
@@ -122,8 +123,16 @@ def like_post(request, pk):
     post = get_object_or_404(Post, pk=pk)
     if request.user in post.likes.all():
         post.likes.remove(request.user)
+        liked = False
     else:
         post.likes.add(request.user)
+        liked = True
+    
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({
+            'liked': liked,
+            'total_likes': post.total_likes(),
+        })
     return redirect('home')
 
 @login_required
